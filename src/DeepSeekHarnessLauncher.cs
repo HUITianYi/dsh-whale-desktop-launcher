@@ -12,7 +12,9 @@ internal static class DeepSeekHarnessLauncher
     private sealed class LauncherConfig
     {
         public string Url;
-        public string LaunchScript;
+        public string Command;
+        public string Arguments;
+        public string WorkingDirectory;
     }
 
     [STAThread]
@@ -71,9 +73,17 @@ internal static class DeepSeekHarnessLauncher
             {
                 config.Url = value;
             }
-            else if (key.Equals("LaunchScript", StringComparison.OrdinalIgnoreCase))
+            else if (key.Equals("CommandBase64", StringComparison.OrdinalIgnoreCase))
             {
-                config.LaunchScript = value;
+                config.Command = DecodeValue(value, key);
+            }
+            else if (key.Equals("ArgumentsBase64", StringComparison.OrdinalIgnoreCase))
+            {
+                config.Arguments = DecodeValue(value, key);
+            }
+            else if (key.Equals("WorkingDirectoryBase64", StringComparison.OrdinalIgnoreCase))
+            {
+                config.WorkingDirectory = DecodeValue(value, key);
             }
         }
 
@@ -82,12 +92,28 @@ internal static class DeepSeekHarnessLauncher
         {
             throw new InvalidOperationException("Launcher configuration contains an invalid Url value.");
         }
-        if (String.IsNullOrEmpty(config.LaunchScript) || !File.Exists(config.LaunchScript))
+        if (String.IsNullOrEmpty(config.Command) || !File.Exists(config.Command))
         {
-            throw new InvalidOperationException("Launcher configuration points to a missing launch script.");
+            throw new InvalidOperationException("Launcher configuration points to a missing command.");
+        }
+        if (String.IsNullOrEmpty(config.WorkingDirectory) || !Directory.Exists(config.WorkingDirectory))
+        {
+            throw new InvalidOperationException("Launcher configuration points to a missing working directory.");
         }
 
         return config;
+    }
+
+    private static string DecodeValue(string value, string key)
+    {
+        try
+        {
+            return System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(value));
+        }
+        catch (FormatException)
+        {
+            throw new InvalidOperationException("Launcher configuration contains invalid " + key + ".");
+        }
     }
 
     private static void EnsureServer(LauncherConfig config)
@@ -113,16 +139,10 @@ internal static class DeepSeekHarnessLauncher
                 "The configured port is occupied but does not serve a healthy DeepSeek Harness page.");
         }
 
-        string commandProcessor = Environment.GetEnvironmentVariable("ComSpec");
-        if (String.IsNullOrEmpty(commandProcessor))
-        {
-            commandProcessor = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "cmd.exe");
-        }
-
         ProcessStartInfo serverInfo = new ProcessStartInfo();
-        serverInfo.FileName = commandProcessor;
-        serverInfo.Arguments = "/d /s /c \"\"" + config.LaunchScript + "\"\"";
-        serverInfo.WorkingDirectory = Path.GetDirectoryName(config.LaunchScript);
+        serverInfo.FileName = config.Command;
+        serverInfo.Arguments = config.Arguments ?? String.Empty;
+        serverInfo.WorkingDirectory = config.WorkingDirectory;
         serverInfo.UseShellExecute = false;
         serverInfo.CreateNoWindow = true;
         serverInfo.WindowStyle = ProcessWindowStyle.Hidden;

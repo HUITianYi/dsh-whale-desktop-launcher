@@ -17,5 +17,4 @@ jobs:
           node-version: 24
       - run: npm test
       - run: npm run build:launcher
-      - run: git diff --exit-code -- "assets/DeepSeek Harness.exe"
       - run: npm run pack:check

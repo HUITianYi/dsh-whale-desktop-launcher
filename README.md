@@ -27,11 +27,14 @@ A Windows desktop launcher plugin for [DeepSeek Harness](https://github.com/deep
 
 ## Install
 
-Install the bundle into the Web profile:
+This repository is private. Clone it with a GitHub-authenticated Git client, then install the local checkout into the Web profile:
 
 ```powershell
-dsh plugin --profile web add github:HUITianYi/dsh-whale-desktop-launcher#v0.1.0
+git clone --branch v0.2.0 https://github.com/dpskk2/dsh-launcher.git "$HOME\.dsh\plugins\dsh-launcher"
+dsh plugin --profile web add "$HOME\.dsh\plugins\dsh-launcher"
 ```
+
+To update later, run `git pull` in that directory and restart `dsh web`. If the repository is made public in the future, it can also be installed directly with `dsh plugin --profile web add github:dpskk2/dsh-launcher#v0.2.0`.
 
 Restart `dsh web` once. Plugin activation writes the portable launcher configuration under `~/.dsh/whale-desktop-launcher/` and creates:
 

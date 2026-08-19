@@ -27,11 +27,14 @@
 
 ## 安装
 
-将 bundle 安装到 Web profile：
+当前仓库是私有仓库。请先使用已登录 GitHub 的 Git 客户端克隆，再将本地目录安装到 Web profile：
 
 ```powershell
-dsh plugin --profile web add github:HUITianYi/dsh-whale-desktop-launcher#v0.1.0
+git clone --branch v0.2.0 https://github.com/dpskk2/dsh-launcher.git "$HOME\.dsh\plugins\dsh-launcher"
+dsh plugin --profile web add "$HOME\.dsh\plugins\dsh-launcher"
 ```
+
+以后更新时，在该目录执行 `git pull`，然后重启 `dsh web`。如果将来把仓库改为公开，也可以直接执行 `dsh plugin --profile web add github:dpskk2/dsh-launcher#v0.2.0`。
 
 重启一次 `dsh web`。插件激活后会把便携配置写入 `~/.dsh/whale-desktop-launcher/`，并创建：
 

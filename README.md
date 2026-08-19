@@ -6,12 +6,14 @@
   <img src="assets/whale-girl.png" width="280" alt="Whale-girl desktop launcher icon">
 </p>
 
-A Windows desktop launcher plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). It creates an icon-branded `DeepSeek Harness.exe` on the desktop, starts the local DSH Web service in the background when needed, and opens the UI in Microsoft Edge or Google Chrome app mode without tabs, an address bar, or ordinary browser toolbars.
+A Windows desktop launcher plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). It creates an icon-branded `DeepSeek Harness.exe` on the desktop, starts the local DSH Web service in the background when needed, and hosts the UI in its own WebView2 window.
+
+This project is a fork of [`HUITianYi/dsh-whale-desktop-launcher`](https://github.com/HUITianYi/dsh-whale-desktop-launcher). The embedded WebView2 window and taskbar-grouping changes are maintained by dpskk2.
 
 ## Features
 
 - One click starts or reconnects to `dsh web` without opening a terminal window.
-- Chromium `--app` mode provides a compact desktop-style window.
+- The embedded WebView2 window belongs to the launcher process, so a pinned taskbar icon does not split into a separate Edge group.
 - The whale-girl PNG and multi-resolution ICO are bundled in the plugin.
 - The current DSH executable, arguments, and working directory are captured when the bundle activates, so npm and source checkouts both work.
 - Existing healthy servers are reused; a different service occupying the configured port fails visibly.
@@ -22,15 +24,31 @@ A Windows desktop launcher plugin for [DeepSeek Harness](https://github.com/deep
 
 - Windows 10 or Windows 11.
 - DeepSeek Harness with the `web` profile.
-- Microsoft Edge or Google Chrome.
+- Microsoft Edge WebView2 Runtime.
 - Node.js 22.19 or newer, as required by DSH.
 
 ## Install
 
-Install the bundle into the Web profile:
+Install the public repository directly into the Web profile:
 
 ```powershell
-dsh plugin --profile web add github:HUITianYi/dsh-whale-desktop-launcher#v0.1.0
+dsh plugin --profile web add github:dpskk2/dsh-launcher#v0.2.1
+```
+
+To inspect or develop the source locally, use the command appropriate for your shell.
+
+PowerShell:
+
+```powershell
+git clone --branch v0.2.1 https://github.com/dpskk2/dsh-launcher.git "$HOME\.dsh\plugins\dsh-launcher"
+dsh plugin --profile web add "$HOME\.dsh\plugins\dsh-launcher"
+```
+
+Command Prompt (`cmd.exe`):
+
+```bat
+git clone --branch v0.2.1 https://github.com/dpskk2/dsh-launcher.git "%USERPROFILE%\.dsh\plugins\dsh-launcher"
+dsh plugin --profile web add "%USERPROFILE%\.dsh\plugins\dsh-launcher"
 ```
 
 Restart `dsh web` once. Plugin activation writes the portable launcher configuration under `~/.dsh/whale-desktop-launcher/` and creates:

@@ -1,11 +1,15 @@
 using System;
 using System.Diagnostics;
+using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
 
 internal static class DeepSeekHarnessLauncher
 {
@@ -26,7 +30,7 @@ internal static class DeepSeekHarnessLauncher
         {
             LauncherConfig config = ReadConfig();
             EnsureServer(config);
-            LaunchAppWindow(config.Url);
+            Application.Run(new LauncherWindow(config.Url));
         }
         catch (Exception error)
         {
@@ -196,41 +200,50 @@ internal static class DeepSeekHarnessLauncher
             .Any(endpoint => endpoint.Port == port);
     }
 
-    private static void LaunchAppWindow(string url)
+    private sealed class LauncherWindow : Form
     {
-        string browserPath = FindBrowser();
-        if (browserPath == null)
+        private readonly string url;
+        private readonly WebView2 browser;
+
+        public LauncherWindow(string url)
         {
-            throw new InvalidOperationException("Microsoft Edge or Google Chrome was not found.");
+            this.url = url;
+            Text = "DeepSeek Harness";
+            StartPosition = FormStartPosition.CenterScreen;
+            WindowState = FormWindowState.Maximized;
+            MinimumSize = new Size(900, 600);
+            Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+
+            browser = new WebView2();
+            browser.Dock = DockStyle.Fill;
+            Controls.Add(browser);
+            Shown += async delegate { await InitializeBrowser(); };
         }
 
-        ProcessStartInfo browserInfo = new ProcessStartInfo();
-        browserInfo.FileName = browserPath;
-        browserInfo.Arguments =
-            "--app=" + url +
-            " --start-maximized --no-first-run --disable-features=msEdgeSidebarV2";
-        browserInfo.UseShellExecute = false;
-        Process.Start(browserInfo);
-    }
-
-    private static string FindBrowser()
-    {
-        string[] candidates = new string[]
+        private async Task InitializeBrowser()
         {
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
-                @"Microsoft\Edge\Application\msedge.exe"),
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
-                @"Microsoft\Edge\Application\msedge.exe"),
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                @"Microsoft\Edge\Application\msedge.exe"),
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
-                @"Google\Chrome\Application\chrome.exe"),
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
-                @"Google\Chrome\Application\chrome.exe"),
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                @"Google\Chrome\Application\chrome.exe")
-        };
-
-        return candidates.FirstOrDefault(File.Exists);
+            try
+            {
+                string dataFolder = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "DeepSeek Harness",
+                    "WebView2");
+                CoreWebView2Environment environment =
+                    await CoreWebView2Environment.CreateAsync(null, dataFolder);
+                await browser.EnsureCoreWebView2Async(environment);
+                browser.CoreWebView2.Settings.IsStatusBarEnabled = false;
+                browser.Source = new Uri(url);
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(
+                    this,
+                    "The application window could not be initialized.\r\n\r\n" + error.Message,
+                    Text,
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                Close();
+            }
+        }
     }
 }

@@ -1,7 +1,7 @@
 {
   "name": "dsh-whale-desktop-launcher",
-  "version": "0.1.0",
-  "description": "Windows desktop launcher for DeepSeek Harness with a whale-girl icon and a clean Chromium app-mode window.",
+  "version": "0.2.1",
+  "description": "Windows desktop launcher for DeepSeek Harness with an embedded WebView2 window.",
   "type": "module",
   "main": "./lib/index.js",
   "exports": {
@@ -45,7 +45,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/HUITianYi/dsh-whale-desktop-launcher.git"
+    "url": "git+https://github.com/dpskk2/dsh-launcher.git"
+  },
+  "homepage": "https://github.com/dpskk2/dsh-launcher#readme",
+  "bugs": {
+    "url": "https://github.com/dpskk2/dsh-launcher/issues"
   },
   "license": "MIT"
 }

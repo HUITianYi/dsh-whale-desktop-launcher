@@ -1,0 +1,7 @@
+url: https://github.com/dpskk2/dsh-launcher
+name: dpskk2/dsh-launcher
+category: ui
+description:
+  en: Windows desktop launcher for DSH with a whale-girl icon, background server startup, and an embedded WebView2 window.
+  zh: DSH 的 Windows 桌面启动器，提供鲸鱼娘图标、后台服务启动和内嵌 WebView2 窗口。
+tarball: https://github.com/dpskk2/dsh-launcher/archive/refs/tags/v0.2.1.tar.gz

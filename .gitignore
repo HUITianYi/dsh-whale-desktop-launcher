@@ -3,3 +3,12 @@ node_modules/
 *.log
 .DS_Store
 Thumbs.db
+/DeepSeek Harness.exe
+/Launcher.cs
+/Microsoft.Web.WebView2.Core.dll
+/Microsoft.Web.WebView2.WinForms.dll
+/WebView2Loader.dll
+/launcher.ini
+/whale-girl.ico
+/.upstream/
+/.npm-cache/

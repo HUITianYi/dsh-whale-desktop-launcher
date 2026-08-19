@@ -6,12 +6,12 @@
   <img src="assets/whale-girl.png" width="280" alt="鲸鱼娘桌面启动器图标">
 </p>
 
-这是一个适用于 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的 Windows 桌面启动器插件。插件会在桌面创建带鲸鱼娘图标的 `DeepSeek Harness.exe`；双击后，它会按需在后台启动 DSH Web，并使用 Microsoft Edge 或 Google Chrome 的应用模式打开页面，不显示标签栏、地址栏和普通浏览器工具栏。
+这是一个适用于 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的 Windows 桌面启动器插件。插件会在桌面创建带鲸鱼娘图标的 `DeepSeek Harness.exe`；双击后，它会按需在后台启动 DSH Web，并在启动器自身的 WebView2 窗口中打开页面。
 
 ## 功能
 
 - 单击桌面程序即可启动或连接 `dsh web`，不显示终端黑窗。
-- Chromium `--app` 模式提供简洁的桌面应用窗口。
+- WebView2 窗口属于启动器进程，固定到任务栏后不会再分裂出单独的 Edge 图标。
 - 插件内置透明 PNG 和多尺寸 Windows ICO。
 - bundle 激活时记录当前 DSH 可执行文件、参数和工作目录，同时兼容 npm 安装版与源码版。
 - 已经健康运行的 DSH 服务会直接复用；若端口被其他服务占用，则明确报错。
@@ -22,7 +22,7 @@
 
 - Windows 10 或 Windows 11。
 - 已配置 DeepSeek Harness `web` profile。
-- Microsoft Edge 或 Google Chrome。
+- Microsoft Edge WebView2 Runtime。
 - DSH 所要求的 Node.js 22.19 或更高版本。
 
 ## 安装
@@ -83,3 +83,5 @@ npm run pack:check
 - 鲸鱼娘图像：[CC BY-NC-SA 4.0](ASSET_LICENSE.md)，仅限非商业使用。
 
 这是社区项目，并非 DeepSeek AI 官方产品。
+
+本项目派生自 [`HUITianYi/dsh-whale-desktop-launcher`](https://github.com/HUITianYi/dsh-whale-desktop-launcher)，WebView2 内嵌窗口及任务栏分组改动由 dpskk2 维护。

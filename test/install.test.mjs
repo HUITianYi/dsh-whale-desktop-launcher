@@ -36,6 +36,8 @@ test('installs a portable launcher and idempotent configuration', async (context
   })
   assert.equal(first.desktopCreated, true)
   assert.equal(existsSync(join(desktopDir, 'DeepSeek Harness.exe')), true)
+  assert.equal(existsSync(join(desktopDir, 'Microsoft.Web.WebView2.Core.dll')), true)
+  assert.equal(existsSync(join(first.installDir, 'WebView2Loader.dll')), true)
 
   const config = await readFile(join(first.installDir, 'launcher.ini'), 'utf8')
   assert.match(config, /^Url=http:\/\/127\.0\.0\.1:3080\//m)

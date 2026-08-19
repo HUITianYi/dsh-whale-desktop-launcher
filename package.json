@@ -1,6 +1,6 @@
 {
   "name": "dsh-whale-desktop-launcher",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Windows desktop launcher for DeepSeek Harness with an embedded WebView2 window.",
   "type": "module",
   "main": "./lib/index.js",
@@ -46,6 +46,10 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/dpskk2/dsh-launcher.git"
+  },
+  "homepage": "https://github.com/dpskk2/dsh-launcher#readme",
+  "bugs": {
+    "url": "https://github.com/dpskk2/dsh-launcher/issues"
   },
   "license": "MIT"
 }

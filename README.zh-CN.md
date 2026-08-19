@@ -8,6 +8,8 @@
 
 这是一个适用于 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的 Windows 桌面启动器插件。插件会在桌面创建带鲸鱼娘图标的 `DeepSeek Harness.exe`；双击后，它会按需在后台启动 DSH Web，并在启动器自身的 WebView2 窗口中打开页面。
 
+本项目是 [`HUITianYi/dsh-whale-desktop-launcher`](https://github.com/HUITianYi/dsh-whale-desktop-launcher) 的 fork，WebView2 内嵌窗口及任务栏分组改动由 dpskk2 维护。
+
 ## 功能
 
 - 单击桌面程序即可启动或连接 `dsh web`，不显示终端黑窗。
@@ -27,14 +29,27 @@
 
 ## 安装
 
-当前仓库是私有仓库。请先使用已登录 GitHub 的 Git 客户端克隆，再将本地目录安装到 Web profile：
+直接把这个公开仓库安装到 Web profile：
 
 ```powershell
-git clone --branch v0.2.0 https://github.com/dpskk2/dsh-launcher.git "$HOME\.dsh\plugins\dsh-launcher"
+dsh plugin --profile web add github:dpskk2/dsh-launcher#v0.2.1
+```
+
+如果需要查看或开发源码，请根据当前终端选择对应命令。
+
+PowerShell：
+
+```powershell
+git clone --branch v0.2.1 https://github.com/dpskk2/dsh-launcher.git "$HOME\.dsh\plugins\dsh-launcher"
 dsh plugin --profile web add "$HOME\.dsh\plugins\dsh-launcher"
 ```
 
-以后更新时，在该目录执行 `git pull`，然后重启 `dsh web`。如果将来把仓库改为公开，也可以直接执行 `dsh plugin --profile web add github:dpskk2/dsh-launcher#v0.2.0`。
+命令提示符（`cmd.exe`）：
+
+```bat
+git clone --branch v0.2.1 https://github.com/dpskk2/dsh-launcher.git "%USERPROFILE%\.dsh\plugins\dsh-launcher"
+dsh plugin --profile web add "%USERPROFILE%\.dsh\plugins\dsh-launcher"
+```
 
 重启一次 `dsh web`。插件激活后会把便携配置写入 `~/.dsh/whale-desktop-launcher/`，并创建：
 
@@ -86,5 +101,3 @@ npm run pack:check
 - 鲸鱼娘图像：[CC BY-NC-SA 4.0](ASSET_LICENSE.md)，仅限非商业使用。
 
 这是社区项目，并非 DeepSeek AI 官方产品。
-
-本项目派生自 [`HUITianYi/dsh-whale-desktop-launcher`](https://github.com/HUITianYi/dsh-whale-desktop-launcher)，WebView2 内嵌窗口及任务栏分组改动由 dpskk2 维护。

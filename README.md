@@ -8,6 +8,8 @@
 
 A Windows desktop launcher plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). It creates an icon-branded `DeepSeek Harness.exe` on the desktop, starts the local DSH Web service in the background when needed, and hosts the UI in its own WebView2 window.
 
+This project is a fork of [`HUITianYi/dsh-whale-desktop-launcher`](https://github.com/HUITianYi/dsh-whale-desktop-launcher). The embedded WebView2 window and taskbar-grouping changes are maintained by dpskk2.
+
 ## Features
 
 - One click starts or reconnects to `dsh web` without opening a terminal window.
@@ -27,14 +29,27 @@ A Windows desktop launcher plugin for [DeepSeek Harness](https://github.com/deep
 
 ## Install
 
-This repository is private. Clone it with a GitHub-authenticated Git client, then install the local checkout into the Web profile:
+Install the public repository directly into the Web profile:
 
 ```powershell
-git clone --branch v0.2.0 https://github.com/dpskk2/dsh-launcher.git "$HOME\.dsh\plugins\dsh-launcher"
+dsh plugin --profile web add github:dpskk2/dsh-launcher#v0.2.1
+```
+
+To inspect or develop the source locally, use the command appropriate for your shell.
+
+PowerShell:
+
+```powershell
+git clone --branch v0.2.1 https://github.com/dpskk2/dsh-launcher.git "$HOME\.dsh\plugins\dsh-launcher"
 dsh plugin --profile web add "$HOME\.dsh\plugins\dsh-launcher"
 ```
 
-To update later, run `git pull` in that directory and restart `dsh web`. If the repository is made public in the future, it can also be installed directly with `dsh plugin --profile web add github:dpskk2/dsh-launcher#v0.2.0`.
+Command Prompt (`cmd.exe`):
+
+```bat
+git clone --branch v0.2.1 https://github.com/dpskk2/dsh-launcher.git "%USERPROFILE%\.dsh\plugins\dsh-launcher"
+dsh plugin --profile web add "%USERPROFILE%\.dsh\plugins\dsh-launcher"
+```
 
 Restart `dsh web` once. Plugin activation writes the portable launcher configuration under `~/.dsh/whale-desktop-launcher/` and creates:
 
@@ -86,5 +101,3 @@ The prebuilt executable is committed under `assets/`, so installing from GitHub 
 - Whale-girl artwork: [CC BY-NC-SA 4.0](ASSET_LICENSE.md), non-commercial use only.
 
 This is a community project and is not an official DeepSeek AI product.
-
-Forked from [`HUITianYi/dsh-whale-desktop-launcher`](https://github.com/HUITianYi/dsh-whale-desktop-launcher). The embedded WebView2 window and taskbar-grouping changes are maintained by dpskk2.

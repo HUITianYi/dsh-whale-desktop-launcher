@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
@@ -26,6 +27,15 @@ test('installs a portable launcher and idempotent configuration', async (context
     execPath: 'C:\\Program Files\\nodejs\\node.exe',
   }
   const packageRoot = resolve('.')
+  await mkdir(desktopDir, { recursive: true })
+  for (const fileName of [
+    'DeepSeek Harness.exe',
+    'Microsoft.Web.WebView2.Core.dll',
+    'Microsoft.Web.WebView2.WinForms.dll',
+    'WebView2Loader.dll',
+  ]) {
+    await copyFile(join(packageRoot, 'assets', fileName), join(desktopDir, fileName))
+  }
 
   const first = await ensureLauncher({
     desktopDir,
@@ -35,9 +45,28 @@ test('installs a portable launcher and idempotent configuration', async (context
     runtime,
   })
   assert.equal(first.desktopCreated, true)
-  assert.equal(existsSync(join(desktopDir, 'DeepSeek Harness.exe')), true)
-  assert.equal(existsSync(join(desktopDir, 'Microsoft.Web.WebView2.Core.dll')), true)
+  assert.equal(first.legacyDesktopFilesRemoved, 4)
+  assert.equal(existsSync(join(desktopDir, 'DeepSeek Harness.lnk')), true)
+  assert.deepEqual(await readdir(desktopDir), ['DeepSeek Harness.lnk'])
+  assert.equal(existsSync(join(desktopDir, 'DeepSeek Harness.exe')), false)
+  assert.equal(existsSync(join(desktopDir, 'Microsoft.Web.WebView2.Core.dll')), false)
+  assert.equal(existsSync(join(first.installDir, 'DeepSeek Harness.exe')), true)
   assert.equal(existsSync(join(first.installDir, 'WebView2Loader.dll')), true)
+  const shortcutTarget = execFileSync(
+    'powershell.exe',
+    [
+      '-NoProfile',
+      '-NonInteractive',
+      '-Command',
+      '(New-Object -ComObject WScript.Shell).CreateShortcut($env:DSH_TEST_SHORTCUT).TargetPath',
+    ],
+    {
+      encoding: 'utf8',
+      env: { ...process.env, DSH_TEST_SHORTCUT: join(desktopDir, 'DeepSeek Harness.lnk') },
+      windowsHide: true,
+    },
+  ).trim()
+  assert.equal(shortcutTarget, join(first.installDir, 'DeepSeek Harness.exe'))
 
   const config = await readFile(join(first.installDir, 'launcher.ini'), 'utf8')
   assert.match(config, /^Url=http:\/\/127\.0\.0\.1:3080\//m)
@@ -53,29 +82,31 @@ test('installs a portable launcher and idempotent configuration', async (context
     runtime,
   })
   assert.equal(second.desktopCreated, false)
+  assert.equal(second.legacyDesktopFilesRemoved, 0)
 })
 
-test('refuses to replace an unrelated desktop executable', async (context) => {
+test('preserves an unrelated legacy desktop executable', async (context) => {
   const root = await mkdtemp(join(tmpdir(), 'dsh-whale-launcher-conflict-'))
   context.after(() => rm(root, { recursive: true, force: true }))
   const desktopDir = join(root, 'desktop')
   await writeFile(join(root, 'placeholder'), '')
-  await import('node:fs/promises').then(({ mkdir }) => mkdir(desktopDir, { recursive: true }))
+  await mkdir(desktopDir, { recursive: true })
   await writeFile(join(desktopDir, 'DeepSeek Harness.exe'), 'unrelated')
 
-  await assert.rejects(
-    ensureLauncher({
-      desktopDir,
-      homeDir: join(root, 'home'),
-      packageRoot: resolve('.'),
-      platform: 'win32',
-      runtime: {
-        argv: ['node.exe', 'C:\\dsh\\bin.js', 'web'],
-        cwd: 'C:\\workspace',
-        execArgv: [],
-        execPath: 'C:\\node.exe',
-      },
-    }),
-    /refusing to overwrite an unrelated desktop file/u,
-  )
+  const result = await ensureLauncher({
+    desktopDir,
+    homeDir: join(root, 'home'),
+    packageRoot: resolve('.'),
+    platform: 'win32',
+    runtime: {
+      argv: ['node.exe', 'C:\\dsh\\bin.js', 'web'],
+      cwd: 'C:\\workspace',
+      execArgv: [],
+      execPath: 'C:\\node.exe',
+    },
+  })
+
+  assert.equal(result.legacyDesktopFilesRemoved, 0)
+  assert.equal(await readFile(join(desktopDir, 'DeepSeek Harness.exe'), 'utf8'), 'unrelated')
+  assert.equal(existsSync(join(desktopDir, 'DeepSeek Harness.lnk')), true)
 })

@@ -183,6 +183,28 @@ internal static class DeepSeekHarnessLauncher
                 return response.StatusCode == HttpStatusCode.OK && body.Contains("id=\"root\"");
             }
         }
+        catch (WebException error)
+        {
+            // A reachable Harness answers a credential-less probe with 401 and
+            // this body, because "/" is gated by browser-session authentication.
+            // That still proves the configured port serves DeepSeek Harness, so
+            // it counts as ready rather than "occupied by something else". The
+            // HttpWebRequest API raises on any non-2xx response, so the status
+            // code only exists on the exception's own response.
+            HttpWebResponse denied = error.Response as HttpWebResponse;
+            if (denied == null)
+            {
+                return false;
+            }
+
+            using (denied)
+            using (StreamReader reader = new StreamReader(denied.GetResponseStream()))
+            {
+                string body = reader.ReadToEnd();
+                return denied.StatusCode == HttpStatusCode.Unauthorized
+                    && body.Contains("dsh web authentication required");
+            }
+        }
         catch
         {
             return false;
